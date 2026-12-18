@@ -1,30 +1,28 @@
-# TESTLOG — Ember Ledger v2
+# EMBER LEDGER v3 — test log
 
-- Logic playthrough (headless, hint-bot vs Auditor, seeds 1–200):
-  wins 119/200 (59.5%), avg coins 13.2. Command: concatenated
-  cards-and-art + match-rules + auditor-brain in Node, played full
-  7-round matches through commitPlay/nextRound/settleLedger.
-- First balance pass won 5/60 — Auditor power retuned
-  (3 + round×0.7 + ladder bonus), re-measured above.
-- Screenshots: real renders via headless Chromium at 1280×720 from
-  ?shot=cover / title / ?shot=win / ?shot=loss, JPEG ≤256 KiB each:
-  01-cover, 02-title, 03-win, 04-loss. Cover reviewed by eye:
-  COMBOS fully in frame, objectives visible, no clipped panels.
-- Hand-in: `MAKEFUN_OUTPUT_DIR=out node main.ts` run twice, dossier
-  868,821 bytes both runs, sha256 identical:
-  9497e0233e899ec07132ce0d5496c2cc969e358a267b26ee942b012a93631c38.
-- Kit check (local, --worktree, origin = ember-ledger): 7 passed,
-  1 failed (transcripts_present — Bos bundles the sessions),
-  16 skipped, 5 checked at submission. repo_readme, screenshot_caps,
-  entrypoint, entry_vendor, license_osi, snapshot, competition_open
-  all pass.
+- Screenshots rendered with headless Chromium (1280×720 JPEG):
+  `?shot=cover&seed=19`, `?shot=title&seed=19`, `?shot=win&seed=19`,
+  `?shot=loss&seed=19` → screenshots/01-cover.jpg (cover, first by
+  name), 02-title.jpg, 03-win.jpg, 04-loss.jpg. Cover visually checked:
+  all panels inside frame, type readable, three vaults contested.
+- Full-match simulation (Node, real rules modules): hint-bot vs Auditor
+  over seeds 1–200 → 122 wins / 200. Seed 19 final: 96–88, vaults 2–1,
+  player wins. Game completes to a win/loss state every seed.
+- Entrypoint: `MAKEFUN_OUTPUT_DIR=/tmp/v3out node main.ts` →
+  dossier.json written, 692,782 bytes, no refusal.
+- Determinism: deck shuffle is seeded (mulberry-style LCG); cover state
+  is four scripted rounds through the real rules at seed 19.
+- Offline: game/ loads only its own files (index.html, styles.css,
+  src/*.js); sound is synthesized WebAudio, art is inline SVG.
 
-Submit-readiness checklist:
-- [x] main.ts authored in this session, entrypoint writes game/ +
-      screenshots/ + dossier.json
-- [x] README with 3 live make.fun badges + bounty link + referral
-- [x] .makefun/owner.json field exactly "wallet"
-- [x] LICENSE (MIT) at root
-- [x] vendor/makefun-game.ts unchanged from kit
-- [x] screenshots are binary JPEGs — Bos: upload via browser, never API
-- [ ] submit / repo / wallet — Bos only, with Teja approval
+## Submit-readiness checklist (for Bos)
+
+- [x] entry/ separated: main.ts, serve.ts, README (3 live badges +
+      bounty link + referral sg70sg70), LICENSE (MIT), shots.json,
+      .makefun/owner.json (wallet field), vendor/makefun-game.ts
+      unchanged from kit, game/, screenshots/ (4 JPEG ≤256 KiB).
+- [x] Binary files: 4 JPEG screenshots — upload via browser only,
+      verify they display as images (never via API/connector).
+- [ ] Repo upload + topic exactly `makefun` + kit check + submit:
+      Bos, with Teja's explicit signing approval. Blind R3 cutoff
+      19 Dec 01:00 WIB, deadline 19 Dec 07:00 WIB.

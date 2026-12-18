@@ -1,20 +1,30 @@
-// Tiny static server for local play: node serve.ts [port]
+// Tiny static server for local play-testing EMBER LEDGER (Node 22).
+// Usage: node serve.ts  ->  http://localhost:8080  (serves game/)
 import { createServer } from 'node:http';
-import { readFileSync, existsSync, statSync } from 'node:fs';
-import { dirname, extname, join, normalize } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), 'game');
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
-const port = Number(process.argv[2] || 8080);
+const root = join(fileURLToPath(new URL('.', import.meta.url)), 'game');
+const types: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json',
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+};
 
-createServer((req, res) => {
-  const path = normalize(join(root, (req.url || '/').split('?')[0]));
-  const file = path === root || path.endsWith('/') ? join(root, 'index.html') : path;
-  if (!file.startsWith(root) || !existsSync(file) || !statSync(file).isFile()) {
-    res.writeHead(404).end('not in the ledger');
-    return;
+createServer(async (req, res) => {
+  const url = new URL(req.url ?? '/', 'http://localhost');
+  const rel = normalize(url.pathname === '/' ? 'index.html' : url.pathname.slice(1));
+  if (rel.startsWith('..')) { res.writeHead(403).end('forbidden'); return; }
+  try {
+    const body = await readFile(join(root, rel));
+    res.writeHead(200, { 'content-type': types[extname(rel)] ?? 'application/octet-stream' });
+    res.end(body);
+  } catch {
+    res.writeHead(404).end('not found');
   }
-  res.writeHead(200, { 'content-type': types[extname(file)] || 'application/octet-stream' });
-  res.end(readFileSync(file));
-}).listen(port, () => console.log(`Ember Ledger at http://localhost:${port}`));
+}).listen(8080, () => console.log('EMBER LEDGER at http://localhost:8080'));
